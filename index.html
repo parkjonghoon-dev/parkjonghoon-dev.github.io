@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="박종훈의 Java 백엔드 개발 경력과 실무 프로젝트">
+<title>박종훈 | 백엔드 개발 경력</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:#f4f6fa;color:#142132;font:16px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(100% - 2rem,53rem);margin:clamp(1rem,6vw,4rem) auto}
+header,section{background:#fff;border:1px solid #dce4ef;border-radius:18px;padding:clamp(1.2rem,4vw,2.1rem);margin-bottom:1rem}
+header{border-top:5px solid #245bb0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.25rem,7vw,3.4rem);line-height:1.15;letter-spacing:-.045em}
+h2{font-size:1.45rem;line-height:1.4;letter-spacing:-.035em}
+h3{font-size:1.05rem;margin-bottom:.28rem}
+.role{color:#24528f;font-weight:700;margin:.55rem 0 .65rem}
+.meta{color:#4a5a70;font-size:.94rem;margin:.2rem 0 1.15rem}
+article + article{border-top:1px solid #e4eaf2;margin-top:1rem;padding-top:1rem}
+.case{margin:.65rem 0 0;display:grid;gap:.4rem}
+.case>div{display:grid;grid-template-columns:4.3rem minmax(0,1fr);gap:.6rem}
+.case dt{font-weight:750;color:#24528f}
+.case dd{margin:0}
+.note{margin:.7rem 0 0;color:#4a5a70;font-size:.94rem}
+@media(max-width:420px){.case>div{grid-template-columns:3.25rem minmax(0,1fr);gap:.4rem}.case dt{font-size:.9rem}}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:1rem}
+a{color:#194b92;text-underline-offset:.2em}
+a:focus-visible{outline:2px solid #245bb0;outline-offset:.2rem}
+section{scroll-margin-top:1rem}
+.stack{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0;margin:.85rem 0 0}
+.stack li{border:1px solid #dce4ef;border-radius:999px;background:#f4f7fc;padding:.1rem .68rem;color:#2d4262;font-size:.92rem}
+@media print{body{background:#fff;font-size:11pt}main{width:100%;margin:0}header,section{margin:0 0 .5rem;padding:.8rem;border:0}article{break-inside:avoid}nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>박종훈</h1>
+  <p class="role">Java 백엔드 개발자</p>
+  <p>Java·Spring 기반 웹서비스의 기능 개발과 운영을 맡아왔습니다. 환자 유형별 예약 정책을 여러 채널에 적용하고, 소프트웨어 자산 관리 업무를 Java로 전환했습니다. 배포나 데이터베이스 환경을 바꾼 뒤에도 실제 사용자 흐름이 정상 동작하는지 검증했습니다.</p>
+  <nav aria-label="경력 페이지 목차"><a href="#hospital">의료 웹서비스</a><a href="#intranet">공기업 인트라넷</a><a href="#project">개인 프로젝트</a><a href="#skills">실무 기술</a></nav>
+</header>
+<section id="hospital" aria-labelledby="hospital-title">
+  <h2 id="hospital-title">대형병원 웹서비스 개발 및 운영</h2>
+  <p class="meta">수행 기간 · 2025.02 ~ 현재</p>
+  <p>국문·영문 홈페이지와 진단검사 등 여러 웹서비스에서 기능 개발과 운영을 맡았습니다. 애플리케이션 서버와 데이터베이스를 바꾸는 과정에서는 소스 통합, Maven 실행 환경 구성, 배포 후 기동과 기능 검증을 수행했습니다.</p>
+  <article>
+    <h3>Tomcat 전환 후 메뉴 이동 오류 해결</h3>
+    <dl class="case">
+      <div><dt>문제</dt><dd>Tomcat 전환 뒤 첫 접속은 됐지만 메뉴를 이동하면 서비스 경로가 누락됐습니다. 기존 대응대로 각 애플리케이션에 경로 보정 코드를 추가하면 같은 수정이 여러 서비스에 필요했습니다.</dd></div>
+      <div><dt>판단</dt><dd>Tomcat이 기본 배포에서 WAR 파일명으로 컨텍스트 경로를 정한다는 점에 착안해, 애플리케이션이 아니라 배포 단계에서 공통으로 풀기로 했습니다.</dd></div>
+      <div><dt>조치</dt><dd>GitLab Runner의 빌드·배포 스크립트에서 서비스별 WAR 파일명 설정을 수정하고 직접 재배포했습니다.</dd></div>
+      <div><dt>결과</dt><dd>변경 대상 서비스 전체에 직접 접속해 메뉴 이동 후에도 경로가 유지되는지 확인했습니다. 서비스별 경로 보정 코드를 추가할 필요가 없어졌습니다.</dd></div>
+    </dl>
+  </article>
+  <article>
+    <h3>PC·모바일 예약 조건 공통화</h3>
+    <dl class="case">
+      <div><dt>문제</dt><dd>일반 예약과 의료진 프로필 예약 등은 각각 다른 컨트롤러를 사용했습니다. 신환·구환 판별과 의료진별 신환 예약 조건을 여러 경로에 똑같이 반영해야 했습니다.</dd></div>
+      <div><dt>조치</dt><dd>예약 흐름 전체를 합치지 않고, 환자 유형 판별과 예약 허용 여부를 각각 공통 메서드로 분리했습니다. PC·모바일 예약과 모바일 의료진 프로필 예약에서 이 로직을 호출하도록 수정했습니다.</dd></div>
+      <div><dt>검증</dt><dd>신환·구환 테스트 계정으로 변경한 경로의 허용·제한 동작을 각각 확인했습니다. 기존 온라인 예약이 가능한 의료진은 변경 후에도 예약할 수 있는지 확인했습니다.</dd></div>
+    </dl>
+  </article>
+  <article>
+    <h3>Oracle에서 PostgreSQL로 전환</h3>
+    <dl class="case">
+      <div><dt>범위</dt><dd>데이터베이스 전환 과정에서 기존 쿼리의 문법·함수 호환성과 JDBC 연결 설정을 담당했습니다.</dd></div>
+      <div><dt>조치</dt><dd>문자열 집계는 <code>LISTAGG</code>에서 <code>string_agg</code>로 바꾸고, 해시는 <code>STANDARD_HASH</code> 대신 <code>digest</code>와 <code>encode</code>를 적용했습니다. 시퀀스 호출과 날짜 계산을 수정하고, 다중 삽입에 쓰이던 <code>INSERT ALL</code>은 Java에서 반복 실행하는 방식으로 바꿨습니다.</dd></div>
+      <div><dt>검증</dt><dd>집계·해시·날짜 계산 등 변경 전후의 실행 결과를 비교했습니다. 드라이버 설정과 읽기 전용 트랜잭션도 점검해 전환 과정에서 발생한 오류에 대응했습니다.</dd></div>
+    </dl>
+  </article>
+  <article>
+    <h3>MyBatis 매핑 오류로 중단된 설문 복구</h3>
+    <dl class="case">
+      <div><dt>증상</dt><dd>운영 서버 재기동 이후 설문을 제출해도 완료 처리가 되지 않았습니다.</dd></div>
+      <div><dt>조사</dt><dd>장애 시간대의 서버 로그를 확인해 애플리케이션이 특정 SQL 매핑을 찾지 못하는 지점까지 좁혔습니다. 해당 매핑은 기존 파일에 정의돼 있었고 이번 배포의 수정 대상은 아니었습니다.</dd></div>
+      <div><dt>복구</dt><dd>매퍼를 재배포하고 서버를 재기동한 뒤 설문을 다시 제출해 정상 완료를 확인했습니다. 재기동 뒤 기존 매핑을 찾지 못한 근본 원인까지는 확인하지 못했습니다.</dd></div>
+    </dl>
+  </article>
+</section>
+<section id="intranet" aria-labelledby="intranet-title">
+  <h2 id="intranet-title">발전 공기업 인트라넷 개발 및 운영</h2>
+  <p class="meta">수행 기간 · 2021.12 ~ 2025.01</p>
+  <article>
+    <h3>소프트웨어 자산 관리 시스템 전환</h3>
+    <dl class="case">
+      <div><dt>범위</dt><dd>기존 PHP 코드에서 업무 규칙을 파악하고 Java·Spring·JSP로 재구현했습니다. 기존 테이블을 활용하되 신규 기능에 필요한 테이블을 추가했습니다.</dd></div>
+      <div><dt>구현</dt><dd>라이선스 유형에 따라 자동 발급 또는 사업소 담당자 승인으로 분기했습니다. 발급이 끝나면 신청·발급 이력을 남기고 라이선스 키와 설치 파일을 받을 수 있도록 구현했습니다.</dd></div>
+      <div><dt>처리 규칙</dt><dd>사용자 반납과 담당자 회수를 구현했습니다. 일반 라이선스는 보유 수량에 반영하고, 일회용 코드는 수량을 바꾸지 않도록 분리했습니다.</dd></div>
+    </dl>
+  </article>
+  <article>
+    <h3>인트라넷 기능 개선 및 엑셀 데이터 관리</h3>
+    <dl class="case">
+      <div><dt>운영</dt><dd>인트라넷을 2인 체계로 담당하며 로그인·SSO 오류를 수정하고 게시판과 소규모 업무 기능을 개발했습니다. 앞서 실적증명 발급 시스템도 운영했습니다.</dd></div>
+      <div><dt>구현</dt><dd>같은 날 엑셀을 여러 번 올릴 수 있도록, 해당 날짜의 마지막 차수를 읽어 다음 차수로 등록했습니다. 업로드 이력을 차수별로 조회하고, 화면에서 지정된 양식으로 엑셀을 내려받도록 구현했습니다.</dd></div>
+    </dl>
+  </article>
+</section>
+<section id="project" aria-labelledby="project-title">
+  <h2 id="project-title">개인 프로젝트 · 예약 API</h2>
+  <p class="meta">Java · Spring Boot · JPA · MySQL · Docker Compose</p>
+  <p>일정을 등록·조회하고 신청할 수 있는 예약 API를 만들었습니다. MySQL에서 예약 저장·재조회를 확인하고, 활성 일정 예약 성공, 비활성 일정 거절, 순차 요청의 정원 제한을 테스트했습니다.</p>
+  <p class="note"><strong>진행 중:</strong> 남은 자리가 한 개일 때 두 요청이 동시에 들어와도 정원을 넘기지 않는지 검증하고 있습니다.</p>
+</section>
+<section id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">실무 기술</h2>
+  <ul class="stack">
+    <li>Java</li><li>Spring Framework</li><li>JSP</li><li>MyBatis</li><li>Oracle</li><li>PostgreSQL</li><li>Tomcat</li><li>GitLab Runner</li><li>Maven</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
