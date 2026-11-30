@@ -92,6 +92,34 @@ footer{display:flex;justify-content:space-between;gap:.65rem;margin-top:2.6rem;p
  .case>div{grid-template-columns:3.25rem minmax(0,1fr);gap:.4rem}
  .case{font-size:.91rem}
 }
+/* Featured work banner; the list remains readable without JavaScript. */
+.featured{margin-top:.8rem;min-width:0}
+.featured[data-ready]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.55rem .85rem;padding:.42rem .58rem .42rem .85rem;border:1px solid var(--line);border-radius:.65rem;background:#f7f7f7}
+.featured[data-ready] .summary{display:block;margin:0;min-width:0;overflow:hidden}
+.featured[data-ready] .summary li{display:flex;align-items:baseline;gap:.65rem;padding:.3rem 0;border:0;background:none;line-height:1.5;min-width:0;white-space:nowrap}
+.featured[data-ready] .summary li[hidden]{display:none}
+.featured[data-ready] .summary li::before{display:none}
+.featured[data-ready] .summary a{display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:2px 3px}
+.featured[data-ready] .summary a:focus-visible{outline-offset:-2px}
+.featured[data-ready] .summary span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0;font-size:.84rem}
+.featured-controls{display:flex;align-items:center;gap:.44rem}
+.featured-controls[hidden]{display:none}
+.featured-controls button{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:1px solid #d6d6d6;border-radius:.44rem;background:#fff;color:var(--ink);font:inherit;font-size:1.2rem;line-height:1;cursor:pointer}
+.featured-controls button:hover{background:#ececec;border-color:#aaa}
+.featured-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.featured-counter{min-width:3.1ch;text-align:center;white-space:nowrap;color:var(--muted);font-weight:720;font-size:.83rem;font-variant-numeric:tabular-nums}
+@media (max-width:740px){.featured[data-ready] .summary span{display:none}}
+@media (max-width:520px){
+ .featured[data-ready]{grid-template-columns:minmax(0,1fr);gap:.22rem;padding:.32rem .64rem .4rem}
+ .featured[data-ready] .summary a{font-size:.94rem}
+ .featured-controls{justify-self:end}
+}
+@media print{
+ .featured[data-ready]{display:block;padding:0;border:0;background:none}
+ .featured[data-ready] .summary li[hidden]{display:flex}
+ .featured[data-ready] .summary li{white-space:normal}
+ .featured-controls{display:none}
+}
 </style>
 </head>
 <body id="top">
@@ -110,12 +138,19 @@ footer{display:flex;justify-content:space-between;gap:.65rem;margin-top:2.6rem;p
 <section id="work" aria-labelledby="work-title">
   <p class="number">01 / SELECTED WORK</p>
   <h2 id="work-title">대표 사례</h2>
-  <ul class="summary">
+  <div class="featured" data-featured>
+  <ul class="summary" id="featured-items">
     <li><a href="#deployment">Tomcat 전환 후 메뉴 이동 오류 해결</a><span> · 서비스별 코드 대신 공통 배포 설정 수정</span></li>
     <li><a href="#booking">PC·모바일 예약 조건 공통화</a><span> · 기존 화면 흐름을 유지하면서 예약 규칙 통일</span></li>
     <li><a href="#migration">Oracle에서 PostgreSQL로 전환</a><span> · 쿼리 수정 후 실행 결과 비교</span></li>
     <li><a href="#cleanup-batch">퇴직자 데이터 정기 삭제 배치</a><span> · 실행 일정 설정 및 DB 락 조사</span></li>
   </ul>
+  <div class="featured-controls" role="group" aria-label="대표 사례 이동" hidden>
+    <button type="button" data-prev aria-label="이전 대표 사례" aria-controls="featured-items">‹</button>
+    <span class="featured-counter" aria-live="polite" aria-atomic="true" data-count></span>
+    <button type="button" data-next aria-label="다음 대표 사례" aria-controls="featured-items">›</button>
+  </div>
+  </div>
 </section>
 <section class="experience" id="hospital" aria-labelledby="hospital-title">
   <p class="number">02 / EXPERIENCE</p>
@@ -205,5 +240,35 @@ footer{display:flex;justify-content:space-between;gap:.65rem;margin-top:2.6rem;p
 </div>
 </main>
 <footer class="end"><span>박종훈 · 개발 경력 포트폴리오</span><a href="#top">맨 위로 ↑</a></footer>
+<script>
+(() => {
+  const banner = document.querySelector('[data-featured]');
+  const items = Array.from(banner.querySelectorAll('.summary li'));
+  if (items.length < 2) return;
+  const controls = banner.querySelector('.featured-controls');
+  const count = banner.querySelector('[data-count]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0;
+  let animation;
+  function show(direction) {
+    index = (index + direction + items.length) % items.length;
+    animation?.cancel();
+    items.forEach((item, i) => { item.hidden = i !== index; });
+    count.textContent = (index + 1) + ' / ' + items.length;
+    if (direction && !reduceMotion.matches && items[index].animate) {
+      animation = items[index].animate(
+        [{ transform: 'translateX(' + (direction * 22) + 'px)', opacity: 0 },
+         { transform: 'translateX(0)', opacity: 1 }],
+        { duration: 200, easing: 'ease-out' }
+      );
+    }
+  }
+  banner.querySelector('[data-prev]').addEventListener('click', () => show(-1));
+  banner.querySelector('[data-next]').addEventListener('click', () => show(1));
+  show(0);
+  banner.dataset.ready = '';
+  controls.hidden = false;
+})();
+</script>
 </body>
 </html>
